@@ -240,20 +240,35 @@ http://localhost:5000
 
 ### Database Tables
 
+## User authendication Table
+
+```
+CREATE TABLE user_auth(
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    passwd VARCHAR(250) NOT NULL,
+    l_role ENUM('user','doctor','admin') NOT NULL,
+    l_status ENUM('active','inactive','blocked') DEFAULT 'active',
+    create_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_date DATETIME DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+```
+
 ## Patients Table
 
 ```
 
 CREATE TABLE Patients(
-    p_id Int PRIMARY KEY AUTO_INCREMENT,
+    p_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
     p_name VARCHAR(100) NOT NULL,
     p_gender ENUM('Male','Female','Other'),
-    p_phone VARCHAR(15) UNIQUE,
+    p_phone VARCHAR(15),
     p_dob DATE,
-    p_email VARCHAR(100) NOT NULL UNIQUE,
-    p_passwd VARCHAR(200) NOT NULL,
-    role VARCHAR(20) DEFAULT 'User',
-    p_reg_date DATETIME DEFAULT CURRENT_TIMESTAMP
+    p_reg_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user_auth(user_id)
 );
 
 ```
@@ -262,21 +277,18 @@ CREATE TABLE Patients(
 ## Doctors Table
 
 ```
-
 CREATE TABLE doctors(
-    d_id Int PRIMARY KEY AUTO_INCREMENT,
+    d_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
     d_name VARCHAR(100) NOT NULL,
     d_gender ENUM('Male','Female','Other'),
     d_phone VARCHAR(15) UNIQUE,
     d_field VARCHAR(100) NOT NULL,
     d_qual VARCHAR(100) NOT NULL,
     d_exp INT NOT NULL,
-    d_email VARCHAR(100) NOT NULL UNIQUE,
-    d_passwd VARCHAR(255) NOT NULL,
-    role VARCHAR(20) DEFAULT 'Doctor',
     d_reg_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    d_up_date DATETIME DEFAULT CURRENT_TIMESTAMP
-                ON UPDATE CURRENT_TIMESTAMP
+    d_up_date DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user_auth(user_id)
 );
 
 ```
